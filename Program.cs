@@ -32,143 +32,37 @@ namespace SmartCleanerPC
 
         public MainForm()
         {
-            Text = "Smart Cleaner PC - All-in-One Optimizer";
-            Size = new Size(560, 670);
+            Text = "Smart Cleaner PC - Complete System & Browser Optimizer";
+            Size = new Size(560, 760);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             BackColor = Color.FromArgb(240, 244, 248);
 
-            var lblTitle = new Label { Text = "Smart Cleaner PC", Font = new Font("Segoe UI", 20, FontStyle.Bold), ForeColor = Color.FromArgb(13, 71, 161), Location = new Point(25, 18), AutoSize = true };
-            var lblSub = new Label { Text = "Standalone Storage Optimizer, App Manager & Security Guard", Font = new Font("Segoe UI", 9.5f), ForeColor = Color.Gray, Location = new Point(27, 55), AutoSize = true };
+            var lblTitle = new Label { Text = "Smart Cleaner PC", Font = new Font("Segoe UI", 20, FontStyle.Bold), ForeColor = Color.FromArgb(13, 71, 161), Location = new Point(25, 15), AutoSize = true };
+            var lblSub = new Label { Text = "Storage, Browser Cache, Startup & Security Optimizer", Font = new Font("Segoe UI", 9.5f), ForeColor = Color.Gray, Location = new Point(27, 50), AutoSize = true };
 
-            var card = new Panel { Location = new Point(25, 90), Size = new Size(495, 120), BackColor = Color.White };
-            var lblDrive = new Label { Text = "SYSTEM DRIVE (C:)", Font = new Font("Segoe UI", 9, FontStyle.Bold), ForeColor = Color.FromArgb(25, 118, 210), Location = new Point(15, 10), AutoSize = true };
-            lblPercent = new Label { Text = "0% Used", Font = new Font("Segoe UI", 18, FontStyle.Bold), ForeColor = Color.FromArgb(38, 50, 56), Location = new Point(15, 32), AutoSize = true };
-            pbStorage = new ProgressBar { Location = new Point(15, 68), Size = new Size(460, 18), Maximum = 100 };
-            lblDetails = new Label { Text = "Calculating...", Font = new Font("Segoe UI", 9.5f), ForeColor = Color.DimGray, Location = new Point(15, 94), AutoSize = true };
+            var card = new Panel { Location = new Point(25, 82), Size = new Size(495, 115), BackColor = Color.White };
+            var lblDrive = new Label { Text = "SYSTEM DRIVE (C:)", Font = new Font("Segoe UI", 9, FontStyle.Bold), ForeColor = Color.FromArgb(25, 118, 210), Location = new Point(15, 8), AutoSize = true };
+            lblPercent = new Label { Text = "0% Used", Font = new Font("Segoe UI", 18, FontStyle.Bold), ForeColor = Color.FromArgb(38, 50, 56), Location = new Point(15, 28), AutoSize = true };
+            pbStorage = new ProgressBar { Location = new Point(15, 64), Size = new Size(460, 16), Maximum = 100 };
+            lblDetails = new Label { Text = "Calculating...", Font = new Font("Segoe UI", 9.5f), ForeColor = Color.DimGray, Location = new Point(15, 88), AutoSize = true };
             card.Controls.AddRange(new Control[] { lblDrive, lblPercent, pbStorage, lblDetails });
 
-            lblStatus = new Label { Text = "Ready to scan junk, installed apps & duplicate files", Font = new Font("Segoe UI", 10), BackColor = Color.FromArgb(227, 242, 253), ForeColor = Color.FromArgb(38, 50, 56), Location = new Point(25, 225), Size = new Size(495, 40), TextAlign = ContentAlignment.MiddleCenter };
+            lblStatus = new Label { Text = "Ready to optimize Windows, browsers & startup apps", Font = new Font("Segoe UI", 9.5f), BackColor = Color.FromArgb(227, 242, 253), ForeColor = Color.FromArgb(38, 50, 56), Location = new Point(25, 208), Size = new Size(495, 38), TextAlign = ContentAlignment.MiddleCenter };
 
-            var btnJunk = MakeBtn("Scan Windows Junk & Temp Files", Color.FromArgb(25, 118, 210), 280);
-            var btnApps = MakeBtn("Installed Software (Manage & Uninstall)", Color.FromArgb(0, 131, 143), 334);
-            var btnSecurity = MakeBtn("Security & Installer (.exe/.msi) Scan", Color.FromArgb(198, 40, 40), 388);
-            var btnLarge = MakeBtn("Find Large Files (>100 MB)", Color.FromArgb(239, 108, 0), 442);
-            var btnDup = MakeBtn("Find Duplicate Files (Safe MD5)", Color.FromArgb(123, 31, 162), 496);
-            var btnAuto = MakeBtn("Enable Auto-Clean (Every 6 Hours)", Color.FromArgb(46, 125, 50), 550);
-
-            btnJunk.Click += async (s, e) => await RunScan("Review Windows Junk & Temp Files", ScanJunkFiles);
-            btnApps.Click += (s, e) => ShowInstalledAppsDialog();
-            btnSecurity.Click += async (s, e) => await RunScan("Review Risky & Installer Files", ScanRiskyFiles);
-            btnLarge.Click += async (s, e) => await RunScan("Review Large Files (>100 MB)", ScanLargeFiles);
-            btnDup.Click += async (s, e) => await RunScan("Review Duplicate Copies (Originals Safe)", ScanDuplicateFiles);
-
-            autoTimer.Interval = 6 * 60 * 60 * 1000;
-            autoTimer.Tick += async (s, e) => await RunSilentAutoClean();
-
-            btnAuto.Click += async (s, e) =>
-            {
-                autoEnabled = !autoEnabled;
-                if (autoEnabled)
-                {
-                    autoTimer.Start();
-                    btnAuto.Text = "Auto-Clean Active (Click to Stop)";
-                    btnAuto.BackColor = Color.FromArgb(27, 94, 32);
-                    await RunSilentAutoClean();
-                }
-                else
-                {
-                    autoTimer.Stop();
-                    btnAuto.Text = "Enable Auto-Clean (Every 6 Hours)";
-                    btnAuto.BackColor = Color.FromArgb(46, 125, 50);
-                    lblStatus.Text = "Auto-Clean stopped.";
-                }
-            };
-
-            Controls.AddRange(new Control[] { lblTitle, lblSub, card, lblStatus, btnJunk, btnApps, btnSecurity, btnLarge, btnDup, btnAuto });
-            UpdateStorage();
-        }
-
-        private Button MakeBtn(string text, Color bg, int top) => new Button
-        {
-            Text = text, BackColor = bg, ForeColor = Color.White, FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), Location = new Point(25, top), Size = new Size(495, 44), Cursor = Cursors.Hand
-        };
-
-        private void UpdateStorage()
-        {
-            var drive = new DriveInfo("C");
-            double total = drive.TotalSize / 1073741824.0;
-            double free = drive.AvailableFreeSpace / 1073741824.0;
-            double used = total - free;
-            int pct = (int)((used / total) * 100);
-            lblPercent.Text = $"{pct}% Used";
-            pbStorage.Value = Math.Min(100, pct);
-            lblDetails.Text = $"Used: {used:F2} GB   |   Free: {free:F2} GB   |   Total: {total:F2} GB";
-        }
-Set-Content -Path "Program.cs" -Value @'
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Drawing;
-using System.IO;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using Microsoft.Win32;
-
-namespace SmartCleanerPC
-{
-    static class Program
-    {
-        [STAThread]
-        static void Main()
-        {
-            ApplicationConfiguration.Initialize();
-            Application.Run(new MainForm());
-        }
-    }
-
-    public class MainForm : Form
-    {
-        private Label lblPercent = new();
-        private Label lblDetails = new();
-        private Label lblStatus = new();
-        private ProgressBar pbStorage = new();
-        private System.Windows.Forms.Timer autoTimer = new();
-        private bool autoEnabled = false;
-
-        public MainForm()
-        {
-            Text = "Smart Cleaner PC - All-in-One Optimizer";
-            Size = new Size(560, 670);
-            StartPosition = FormStartPosition.CenterScreen;
-            FormBorderStyle = FormBorderStyle.FixedSingle;
-            MaximizeBox = false;
-            BackColor = Color.FromArgb(240, 244, 248);
-
-            var lblTitle = new Label { Text = "Smart Cleaner PC", Font = new Font("Segoe UI", 20, FontStyle.Bold), ForeColor = Color.FromArgb(13, 71, 161), Location = new Point(25, 18), AutoSize = true };
-            var lblSub = new Label { Text = "Standalone Storage Optimizer, App Manager & Security Guard", Font = new Font("Segoe UI", 9.5f), ForeColor = Color.Gray, Location = new Point(27, 55), AutoSize = true };
-
-            var card = new Panel { Location = new Point(25, 90), Size = new Size(495, 120), BackColor = Color.White };
-            var lblDrive = new Label { Text = "SYSTEM DRIVE (C:)", Font = new Font("Segoe UI", 9, FontStyle.Bold), ForeColor = Color.FromArgb(25, 118, 210), Location = new Point(15, 10), AutoSize = true };
-            lblPercent = new Label { Text = "0% Used", Font = new Font("Segoe UI", 18, FontStyle.Bold), ForeColor = Color.FromArgb(38, 50, 56), Location = new Point(15, 32), AutoSize = true };
-            pbStorage = new ProgressBar { Location = new Point(15, 68), Size = new Size(460, 18), Maximum = 100 };
-            lblDetails = new Label { Text = "Calculating...", Font = new Font("Segoe UI", 9.5f), ForeColor = Color.DimGray, Location = new Point(15, 94), AutoSize = true };
-            card.Controls.AddRange(new Control[] { lblDrive, lblPercent, pbStorage, lblDetails });
-
-            lblStatus = new Label { Text = "Ready to scan junk, installed apps & duplicate files", Font = new Font("Segoe UI", 10), BackColor = Color.FromArgb(227, 242, 253), ForeColor = Color.FromArgb(38, 50, 56), Location = new Point(25, 225), Size = new Size(495, 40), TextAlign = ContentAlignment.MiddleCenter };
-
-            var btnJunk = MakeBtn("Scan Windows Junk & Temp Files", Color.FromArgb(25, 118, 210), 280);
-            var btnApps = MakeBtn("Installed Software (Manage & Uninstall)", Color.FromArgb(0, 131, 143), 334);
-            var btnSecurity = MakeBtn("Security & Installer (.exe/.msi) Scan", Color.FromArgb(198, 40, 40), 388);
-            var btnLarge = MakeBtn("Find Large Files (>100 MB)", Color.FromArgb(239, 108, 0), 442);
-            var btnDup = MakeBtn("Find Duplicate Files (Safe MD5)", Color.FromArgb(123, 31, 162), 496);
-            var btnAuto = MakeBtn("Enable Auto-Clean (Every 6 Hours)", Color.FromArgb(46, 125, 50), 550);
+            var btnJunk = MakeBtn("Scan Windows Junk & Temp Files", Color.FromArgb(25, 118, 210), 258);
+            var btnBrowser = MakeBtn("Clean Browser Cache (Chrome & Edge)", Color.FromArgb(2, 136, 209), 308);
+            var btnStartup = MakeBtn("Startup Programs (Speed Up PC Boot)", Color.FromArgb(94, 53, 177), 358);
+            var btnApps = MakeBtn("Installed Software (Manage & Uninstall)", Color.FromArgb(0, 131, 143), 408);
+            var btnSecurity = MakeBtn("Security & Installer (.exe/.msi) Scan", Color.FromArgb(198, 40, 40), 458);
+            var btnLarge = MakeBtn("Find Large Files (>100 MB)", Color.FromArgb(239, 108, 0), 508);
+            var btnDup = MakeBtn("Find Duplicate Files (Safe MD5)", Color.FromArgb(123, 31, 162), 558);
+            var btnAuto = MakeBtn("Enable Auto-Clean (Every 6 Hours)", Color.FromArgb(46, 125, 50), 608);
 
             btnJunk.Click += async (s, e) => await RunScan("Review Windows Junk & Temp Files", ScanJunkFiles);
+            btnBrowser.Click += async (s, e) => await RunScan("Review Chrome & Edge Browser Cache", ScanBrowserCache);
+            btnStartup.Click += (s, e) => ShowStartupManagerDialog();
             btnApps.Click += (s, e) => ShowInstalledAppsDialog();
             btnSecurity.Click += async (s, e) => await RunScan("Review Risky & Installer Files", ScanRiskyFiles);
             btnLarge.Click += async (s, e) => await RunScan("Review Large Files (>100 MB)", ScanLargeFiles);
@@ -184,11 +78,11 @@ namespace SmartCleanerPC
                 else { autoTimer.Stop(); btnAuto.Text = "Enable Auto-Clean (Every 6 Hours)"; btnAuto.BackColor = Color.FromArgb(46, 125, 50); lblStatus.Text = "Auto-Clean stopped."; }
             };
 
-            Controls.AddRange(new Control[] { lblTitle, lblSub, card, lblStatus, btnJunk, btnApps, btnSecurity, btnLarge, btnDup, btnAuto });
+            Controls.AddRange(new Control[] { lblTitle, lblSub, card, lblStatus, btnJunk, btnBrowser, btnStartup, btnApps, btnSecurity, btnLarge, btnDup, btnAuto });
             UpdateStorage();
         }
 
-        private Button MakeBtn(string text, Color bg, int top) => new Button { Text = text, BackColor = bg, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), Location = new Point(25, top), Size = new Size(495, 44), Cursor = Cursors.Hand };
+        private Button MakeBtn(string text, Color bg, int top) => new Button { Text = text, BackColor = bg, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 10f, FontStyle.Bold), Location = new Point(25, top), Size = new Size(495, 42), Cursor = Cursors.Hand };
 
         private void UpdateStorage()
         {
@@ -198,6 +92,62 @@ namespace SmartCleanerPC
             lblPercent.Text = $"{pct}% Used"; pbStorage.Value = Math.Min(100, pct);
             lblDetails.Text = $"Used: {used:F2} GB   |   Free: {free:F2} GB   |   Total: {total:F2} GB";
         }
+        private void ShowStartupManagerDialog()
+        {
+            var items = new List<(string Name, string Command, bool IsMachine)>();
+            string runPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
+            using (var uk = Registry.CurrentUser.OpenSubKey(runPath))
+                if (uk != null) foreach (var n in uk.GetValueNames()) items.Add((n, uk.GetValue(n)?.ToString() ?? "", false));
+            using (var mk = Registry.LocalMachine.OpenSubKey(runPath))
+                if (mk != null) foreach (var n in mk.GetValueNames()) items.Add((n, mk.GetValue(n)?.ToString() ?? "", true));
+
+            lblStatus.Text = $"Found {items.Count} startup auto-open programs.";
+            var dlg = new Form { Text = $"Startup Programs ({items.Count} Auto-Open Apps)", Size = new Size(680, 460), StartPosition = FormStartPosition.CenterParent, BackColor = Color.White };
+            var panel = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.White };
+            int y = 10;
+            foreach (var it in items)
+            {
+                var row = new Panel { Location = new Point(10, y), Size = new Size(635, 48), BackColor = Color.FromArgb(248, 250, 252) };
+                var lbl = new Label { Text = $"{it.Name} ({(it.IsMachine ? "All Users" : "Current User")})\n{it.Command}", Font = new Font("Segoe UI", 8.5f), ForeColor = Color.Black, Location = new Point(12, 5), Size = new Size(515, 38) };
+                var btnDis = new Button { Text = "Disable", BackColor = Color.FromArgb(211, 47, 47), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), Location = new Point(535, 9), Size = new Size(88, 30) };
+                btnDis.Click += (s, e) =>
+                {
+                    try
+                    {
+                        var root = it.IsMachine ? Registry.LocalMachine : Registry.CurrentUser;
+                        using var key = root.OpenSubKey(runPath, true);
+                        key?.DeleteValue(it.Name, false);
+                        btnDis.Text = "Disabled"; btnDis.Enabled = false; btnDis.BackColor = Color.Gray;
+                        lblStatus.Text = $"Disabled startup app: {it.Name}";
+                    }
+                    catch { MessageBox.Show("Run SmartCleanerPC as Administrator to disable system-wide startup items."); }
+                };
+                row.Controls.AddRange(new Control[] { lbl, btnDis });
+                panel.Controls.Add(row);
+                y += 54;
+            }
+            dlg.Controls.Add(panel);
+            dlg.ShowDialog(this);
+        }
+
+        private List<FileInfo> ScanBrowserCache()
+        {
+            var list = new List<FileInfo>();
+            string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string[] cachePaths = {
+                Path.Combine(localApp, @"Google\Chrome\User Data\Default\Cache\Cache_Data"),
+                Path.Combine(localApp, @"Google\Chrome\User Data\Default\Code Cache"),
+                Path.Combine(localApp, @"Microsoft\Edge\User Data\Default\Cache\Cache_Data"),
+                Path.Combine(localApp, @"Microsoft\Edge\User Data\Default\Code Cache")
+            };
+            foreach (var dir in cachePaths)
+            {
+                if (!Directory.Exists(dir)) continue;
+                try { foreach (var f in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories)) { try { list.Add(new FileInfo(f)); } catch { } } } catch { }
+            }
+            return list.OrderByDescending(f => f.Length).Take(400).ToList();
+        }
+
         private void ShowInstalledAppsDialog()
         {
             var apps = new List<(string Name, string Publisher, string UninstallCmd)>();
@@ -237,7 +187,6 @@ namespace SmartCleanerPC
             dlg.Controls.Add(panel);
             dlg.ShowDialog(this);
         }
-
         private async Task RunSilentAutoClean()
         {
             lblStatus.Text = "Auto-Clean running in background...";
@@ -293,6 +242,7 @@ namespace SmartCleanerPC
             }
             return list.OrderByDescending(f => f.Length).ToList();
         }
+
         private List<FileInfo> ScanDuplicateFiles()
         {
             var sizeGroups = new Dictionary<long, List<FileInfo>>();
