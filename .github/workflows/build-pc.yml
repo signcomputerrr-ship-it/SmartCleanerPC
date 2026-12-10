@@ -1,0 +1,23 @@
+name: Build Windows PC Cleaner EXE
+on:
+  push:
+    branches: [ main ]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build SmartCleanerPC.exe
+        run: dotnet publish -c Release -r win-x64 -o ./publish
+      - name: Publish Release EXE
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: Smart Cleaner PC v1.0 (Windows EXE)
+          body: "Lightweight Windows PC Cleaner & Storage Optimizer"
+          files: publish/SmartCleanerPC.exe
