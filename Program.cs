@@ -143,7 +143,7 @@ namespace SmartCleanerPC
             foreach (var dir in cachePaths)
             {
                 if (!Directory.Exists(dir)) continue;
-                try { foreach (var f in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories)) { try { list.Add(new FileInfo(f)); } catch { } } } catch { }
+                try { foreach (var f in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories)) { try { var fi = new FileInfo(f); if (IsFileUnlocked(fi)) list.Add(fi); } catch { } } } catch { }
             }
             return list.OrderByDescending(f => f.Length).Take(400).ToList();
         }
@@ -210,13 +210,30 @@ namespace SmartCleanerPC
             ShowPreviewDialog(dialogTitle, files);
         }
 
+                private bool IsFileUnlocked(FileInfo file)
+        {
+            try
+            {
+                using var stream = file.Open(FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+                return true;
+            }
+            catch { return false; }
+        }
+
         private List<FileInfo> ScanJunkFiles()
         {
             var list = new List<FileInfo>();
             foreach (var dir in new[] { Path.GetTempPath(), @"C:\Windows\Temp" })
             {
                 if (!Directory.Exists(dir)) continue;
-                try { foreach (var f in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories)) { try { list.Add(new FileInfo(f)); } catch { } } } catch { }
+                try
+                {
+                    foreach (var f in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
+                    {
+                        try { var fi = new FileInfo(f); if (IsFileUnlocked(fi)) list.Add(fi); } catch { }
+                    }
+                }
+                catch { }
             }
             return list.OrderByDescending(f => f.Length).Take(300).ToList();
         }
@@ -313,3 +330,4 @@ namespace SmartCleanerPC
         }
     }
 }
+
