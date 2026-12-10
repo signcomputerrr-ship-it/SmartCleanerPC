@@ -235,7 +235,9 @@ namespace SmartCleanerPC
             }
 
             var bottom = new Panel { Dock = DockStyle.Bottom, Height = 55, BackColor = Color.FromArgb(240, 244, 248) };
-            var btnDel = new Button { Text = "Delete Selected Files", BackColor = Color.FromArgb(211, 47, 47), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 10, FontStyle.Bold), Location = new Point(20, 10), Size = new Size(200, 35) };
+            var chkAll = new CheckBox { Text = "Select All", Font = new Font("Segoe UI", 10, FontStyle.Bold), Location = new Point(20, 15), AutoSize = true };
+chkAll.CheckedChanged += (s, e) => { foreach (var item in checks) item.cb.Checked = chkAll.Checked; };
+var btnDel = new Button { Text = "Delete Selected", BackColor = Color.FromArgb(211, 47, 47), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 10, FontStyle.Bold), Location = new Point(140, 10), Size = new Size(170, 35) };
             var btnCancel = new Button { Text = "Close", Location = new Point(550, 10), Size = new Size(95, 35) };
 
             btnDel.Click += (s, e) =>
@@ -254,7 +256,7 @@ namespace SmartCleanerPC
                 dlg.Close();
             };
             btnCancel.Click += (s, e) => dlg.Close();
-            bottom.Controls.AddRange(new Control[] { btnDel, btnCancel });
+            bottom.Controls.AddRange(new Control[] { chkAll, btnDel, btnCancel });
 
             dlg.Controls.Add(panel);
             dlg.Controls.Add(bottom);
@@ -262,3 +264,4 @@ namespace SmartCleanerPC
         }
     }
 }
+
