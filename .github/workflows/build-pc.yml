@@ -1,24 +1,19 @@
 name: Build Windows PC Cleaner EXE
-on:
-  push:
-    branches: [ main ]
-permissions:
-  contents: write
+on: [push]
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-python@v5
         with:
-          dotnet-version: '8.0.x'
-      - name: Build SmartCleanerPC.exe
-        run: dotnet publish -c Release -r win-x64 -o ./publish
-      - name: Publish Release EXE
-        uses: softprops/action-gh-release@v2
+          python-version: '3.11'
+      - name: Install dependencies and build EXE
+        run: |
+          pip install pyinstaller pillow
+          python -c "from PIL import Image; img = Image.open('logo.png'); img.save('app.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(32,32),(16,16)])"
+          pyinstaller --onefile --windowed --icon=app.ico --name SmartCleanerPC cleaner_pc.py
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: v1.0
-          name: Smart Cleaner PC v1.0 (Windows EXE)
-          body: "Lightweight Windows PC Cleaner & Storage Optimizer"
-          files: publish/SmartCleanerPC.exe
-
+          name: SmartCleanerPC-Windows
+          path: dist/SmartCleanerPC.exe
