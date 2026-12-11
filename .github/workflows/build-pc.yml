@@ -21,3 +21,4 @@ jobs:
           name: Smart Cleaner PC v1.0 (Windows EXE)
           body: "Lightweight Windows PC Cleaner & Storage Optimizer"
           files: publish/SmartCleanerPC.exe
+
