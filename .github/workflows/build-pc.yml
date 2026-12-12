@@ -12,7 +12,7 @@ jobs:
         run: |
           pip install pyinstaller pillow
           python -c "from PIL import Image; img = Image.open('logo.png'); img.save('app.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(32,32),(16,16)])"
-          pyinstaller --onefile --windowed --icon=app.ico --name SmartCleanerPC cleaner_pc.py
+          pyinstaller --onefile --windowed --icon=app.ico --name SmartCleanerPC 
       - uses: actions/upload-artifact@v4
         with:
           name: SmartCleanerPC-Windows
