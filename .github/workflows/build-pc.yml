@@ -10,8 +10,8 @@ jobs:
           python-version: '3.11'
       - name: Install dependencies and build EXE
         run: |
-          pip install pyinstaller pillow
-          python -c "from PIL import Image; img = Image.open('logo.png'); img.save('app.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(32,32),(16,16)])"
+          pip install pyinstaller pillow psutil
+          python -c "from PIL import Image, ImageDraw; img = Image.new('RGBA', (256, 256), (0,0,0,0)); d = ImageDraw.Draw(img); d.polygon([(128,16),(224,56),(208,168),(128,240),(48,168),(32,56)], fill=(13,71,161)); img.save('app.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(32,32),(16,16)])"
           pyinstaller --onefile --windowed --icon=app.ico --name SmartCleanerPC 
       - uses: actions/upload-artifact@v4
         with:
